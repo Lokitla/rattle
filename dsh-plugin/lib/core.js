@@ -5,7 +5,7 @@
  * Host 半部分（index.js）从这里取用解析、路径、命令执行与配置校验逻辑。
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 
 /** 单次命令输出上限（字符），超出截断并加提示。 */
@@ -44,22 +44,39 @@ export function clip(text, limit = MAX_OUTPUT_CHARS) {
   return `${value.slice(0, limit)}\n… [输出已截断，共 ${value.length} 字符]`
 }
 
-/** 在 start 及其祖先里寻找 Rattle 仓库根（同时含 rattle/ 与 antt/）。 */
+/** 一个目录是否同时含 rattle/ 与 antt/（即 Rattle 仓库根）。 */
+function isRepoRoot(dir) {
+  return existsSync(join(dir, 'rattle', 'README.md')) && existsSync(join(dir, 'antt', 'README.md'))
+}
+
+/**
+ * 寻找 Rattle 仓库根。
+ *
+ * 先沿 start 向上找；找不到时再看 start 的直接子目录——会话工作目录常常是
+ * 仓库的父目录（例如 ~/workspace 下有 rattle_for_deepseek_harness），
+ * 此时只有唯一匹配才采用，避免猜错。
+ */
 export function findRepoRoot(start) {
   let dir = start
   for (let depth = 0; depth < 10 && dir; depth += 1) {
-    if (existsSync(join(dir, 'rattle', 'README.md')) && existsSync(join(dir, 'antt', 'README.md'))) return dir
+    if (isRepoRoot(dir)) return dir
     const parent = dirname(dir)
     if (parent === dir) break
     dir = parent
   }
+  try {
+    const matches = readdirSync(start, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && isRepoRoot(join(start, entry.name)))
+      .map((entry) => join(start, entry.name))
+    if (matches.length === 1) return matches[0]
+  } catch { /* 目录不可读时忽略 */ }
   return undefined
 }
 
 /** 同步探测（只用于 status，不用于真正的构建）。 */
-export function runCommandSync(command, args) {
+export function runCommandSync(command, args, cwd) {
   try {
-    const result = spawnSync(command, args, { encoding: 'utf8', timeout: 15000 })
+    const result = spawnSync(command, args, { encoding: 'utf8', timeout: 15000, cwd })
     return {
       code: result.status,
       stdout: result.stdout ?? '',
@@ -71,23 +88,35 @@ export function runCommandSync(command, args) {
   }
 }
 
-/** 探测一个可执行文件是否存在并取出版本首行。 */
-export function probeExecutable(command, versionArgs = ['--version']) {
+/** 取第一行非空文本。 */
+function firstLine(text) {
+  return String(text ?? '').split(/\r?\n/).map((line) => line.trim()).find((line) => line !== '')
+}
+
+/**
+ * 探测一个可执行文件是否存在并取出版本首行。
+ *
+ * 绝对路径先按文件判断存在性，再照常跑一次 --version；有的程序不支持
+ * --version，此时文件存在仍然算就绪，只是没有版本号。
+ */
+export function probeExecutable(command, versionArgs = ['--version'], cwd) {
   const result = { command, path: command, ok: false, version: undefined, error: undefined }
+  let isFile = false
   try {
-    const stats = statSync(command)
-    if (!stats.isFile()) return result
-    result.path = resolve(command)
-    result.ok = true
-    return result
+    if (statSync(command).isFile()) {
+      result.path = resolve(command)
+      isFile = true
+    }
   } catch { /* 不是绝对路径或不存在，继续按 PATH 查找 */ }
-  const probe = runCommandSync(command, versionArgs)
+
+  const probe = runCommandSync(result.path, versionArgs, cwd)
   if (probe.error !== undefined) {
+    if (isFile) { result.ok = true; return result }
     result.error = probe.error
     return result
   }
-  result.ok = probe.code === 0
-  result.version = String(probe.stdout ?? '').split(/\r?\n/).map((line) => line.trim()).find((line) => line !== '')
+  result.ok = isFile || probe.code === 0
+  result.version = firstLine(probe.stdout) ?? firstLine(probe.stderr)
   return result
 }
 

@@ -188,8 +188,8 @@ export class RattleService extends TypertRemoteService {
   /** 探测工具链状态（设置页与 status 动作用）。 */
   probe(exec, explicitRoot) {
     const repoRoot = this.resolveRepoRoot(exec, explicitRoot)
-    const bazel = probeExecutable(this.cfgBazelPath, ['--version'])
-    const antt = probeExecutable(this.resolveAntt(repoRoot), ['--version'])
+    const bazel = probeExecutable(this.cfgBazelPath, ['--version'], repoRoot)
+    const antt = probeExecutable(this.resolveAntt(repoRoot), ['--version'], repoRoot)
     const rattlePath = this.resolveRattle(repoRoot)
     let rattleBuilt = false
     try { rattleBuilt = statSync(rattlePath).isFile() } catch { rattleBuilt = false }

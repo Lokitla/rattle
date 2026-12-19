@@ -10,6 +10,7 @@ import {
   clip,
   findRepoRoot,
   parseFrontmatter,
+  probeExecutable,
   renderResult,
   runCommand,
   sanitizePatch,
@@ -53,6 +54,10 @@ test('findRepoRoot 找到仓库根', () => {
   assert.equal(found, repoRoot)
 })
 
+test('findRepoRoot 在父目录里找到唯一仓库', () => {
+  assert.equal(findRepoRoot(dirname(repoRoot)), repoRoot)
+})
+
 test('findRepoRoot 在没有仓库时返回 undefined', () => {
   assert.equal(findRepoRoot('/definitely/not/a/rattle/repo'), undefined)
 })
@@ -86,6 +91,18 @@ test('clip 截断超长输出', () => {
   const long = 'a'.repeat(10)
   assert.equal(clip(long, 5), 'aaaaa\n… [输出已截断，共 10 字符]')
   assert.equal(clip('abc', 5), 'abc')
+})
+
+test('probeExecutable 对绝对路径也取版本', () => {
+  const probe = probeExecutable(process.execPath, ['--version'])
+  assert.equal(probe.ok, true)
+  assert.ok(probe.version.startsWith('v'), `版本首行异常：${probe.version}`)
+})
+
+test('probeExecutable 报告不存在的命令', () => {
+  const probe = probeExecutable('definitely-not-a-command-xyz', ['--version'])
+  assert.equal(probe.ok, false)
+  assert.ok(probe.error !== undefined)
 })
 
 test('renderResult 输出退出码与流', () => {
