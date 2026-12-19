@@ -1,6 +1,6 @@
 {
   "name": "@xiaohuangbo/dsh-rattle",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek Harness 的 Rattle 插件：注册 rattle / antt 两个技能，提供驱动 Bazel、AnTT 与 Rattle 编译器的模型工具，并带一个中文优先的设置页与工具链状态面板。A DeepSeek Harness plugin for the Rattle verified language.",
   "keywords": [
     "dsh",
@@ -51,7 +51,7 @@
     "pack:offline": "bash scripts/pack-offline.sh",
     "mirror:setup": "bash scripts/setup-mirror.sh",
     "publish:check": "bash scripts/publish-check.sh",
-    "publish:npm": "npm publish --registry=https://registry.npmjs.org --access public",
+    "publish:npm": "npm publish --@xiaohuangbo:registry=https://registry.npmjs.org --registry=https://registry.npmjs.org --access public",
     "publish:gh": "npm publish --@xiaohuangbo:registry=https://npm.pkg.github.com --registry=https://npm.pkg.github.com"
   },
   "engines": {

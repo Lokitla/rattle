@@ -146,20 +146,37 @@ node --check index.js && node --check client.js
 cd dsh-plugin
 
 # 1) 发布前检查：登录状态、版本冲突、包内容
-npm run publish:check          # 默认检查 npmjs
+npm run publish:check              # 默认检查 npmjs
 bash scripts/publish-check.sh gh   # 检查 GitHub Packages
 
 # 2) 发布
-npm run publish:npm            # npmjs（需要有效的 npmjs token）
-npm run publish:gh             # GitHub Packages
+npm run publish:npm                # npmjs
+npm run publish:gh                 # GitHub Packages
 ```
 
 `prepublishOnly` 会在发布前自动跑一遍 `npm test`。
 
-**常见坑**：
-- 在仓库根运行 `npm publish` 会报 `ENOENT ... /rattle_for_deepseek_harness/package.json`——`cd dsh-plugin` 再发。
-- `npm whoami --registry=https://registry.npmjs.org` 返回 401 说明 npmjs token 失效，先 `npm login --registry=https://registry.npmjs.org`。
-- `@xiaohuangbo:registry` 若指向 GitHub Packages，`npm view` 会去那边查；发布本身由 `publishConfig.registry` 决定，必要时显式加 `--registry`。
+### 两个 registry 的区别
+
+`~/.npmrc` 里通常有一行 `@xiaohuangbo:registry=https://npm.pkg.github.com/`。**它优先级高于 `--registry`**，所以只写 `--registry=https://registry.npmjs.org` 仍会发到 GitHub Packages。`publish:npm` 因此显式覆盖了作用域：
+
+```bash
+npm publish --@xiaohuangbo:registry=https://registry.npmjs.org \
+            --registry=https://registry.npmjs.org --access public
+```
+
+验证到底发到了哪里，直接问 registry 本身，不要用 `npm view`（它也会被作用域配置带偏）：
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/@xiaohuangbo%2fdsh-rattle
+```
+
+### 常见坑
+
+- **在仓库根运行** `npm publish` 会报 `ENOENT ... /rattle_for_deepseek_harness/package.json`——`cd dsh-plugin` 再发。
+- **npmjs 要求一次性验证码（EOTP）**：报错 `EOTP`，浏览器完成认证，或加 `--otp <验证码>`。GitHub Packages 不需要。
+- **`npm whoami` 返回 401**：token 失效，先 `npm login --registry=https://registry.npmjs.org`。
+- **版本已存在**：npm 不允许覆盖，先改 `package.json` 的 `version`，再 `node scripts/gen-market-index.mjs` 同步市场索引。
 
 ## 兼容性
 

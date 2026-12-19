@@ -147,16 +147,33 @@ npm run publish:check              # npmjs by default
 bash scripts/publish-check.sh gh   # GitHub Packages
 
 # 2) Publish
-npm run publish:npm                # npmjs (needs a valid npmjs token)
+npm run publish:npm                # npmjs
 npm run publish:gh                 # GitHub Packages
 ```
 
 `prepublishOnly` runs `npm test` before publishing.
 
-**Common traps**:
-- `npm publish` at the repository root fails with `ENOENT ... /rattle_for_deepseek_harness/package.json`; `cd dsh-plugin` first.
-- `npm whoami --registry=https://registry.npmjs.org` returning 401 means the npmjs token expired; run `npm login --registry=https://registry.npmjs.org`.
-- When `@xiaohuangbo:registry` points at GitHub Packages, `npm view` looks there; `publishConfig.registry` decides the publish target, so pass `--registry` explicitly when in doubt.
+### The two registries
+
+`~/.npmrc` usually holds `@xiaohuangbo:registry=https://npm.pkg.github.com/`. **It outranks `--registry`**, so passing only `--registry=https://registry.npmjs.org` still publishes to GitHub Packages. `publish:npm` therefore overrides the scope explicitly:
+
+```bash
+npm publish --@xiaohuangbo:registry=https://registry.npmjs.org \
+            --registry=https://registry.npmjs.org --access public
+```
+
+To verify where a version landed, ask the registry itself rather than `npm view` (which the scope config also redirects):
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/@xiaohuangbo%2fdsh-rattle
+```
+
+### Common traps
+
+- **Running at the repository root** fails with `ENOENT ... /rattle_for_deepseek_harness/package.json`; `cd dsh-plugin` first.
+- **npmjs asks for a one-time password (EOTP)**: complete the browser authentication, or pass `--otp <code>`. GitHub Packages does not.
+- **`npm whoami` returns 401**: the token expired; run `npm login --registry=https://registry.npmjs.org`.
+- **Version already exists**: npm refuses to overwrite; bump `version` in `package.json`, then run `node scripts/gen-market-index.mjs`.
 
 ## Compatibility
 
