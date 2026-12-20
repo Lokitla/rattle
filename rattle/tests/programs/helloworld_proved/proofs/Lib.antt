@@ -13,3 +13,6 @@ from std.Path use ◌≡◌, refl
 
 pub greeting_len {𝓁} : needs.greeting_len-needs {𝓁}
 greeting_len = record { returns = λ before. refl }
+-- benchmark 1797765447
+-- benchmark 1797765459
+-- bench 1797765504

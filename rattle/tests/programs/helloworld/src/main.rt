@@ -13,3 +13,6 @@ fn main() -> io::Result<ExitCode> {
     io::stdout().write_all(text.as_bytes())?;
     Ok(ExitCode::SUCCESS)
 }
+// u 1
+// u 2
+// u 3

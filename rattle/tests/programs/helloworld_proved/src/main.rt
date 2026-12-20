@@ -27,3 +27,12 @@ fn main() -> io::Result<ExitCode> {
     io::stdout().write_all("hello, world!\n".as_bytes())?;
     Ok(ExitCode::SUCCESS)
 }
+// bench 1797765514
+// x 1
+// x 2
+// x 3
+// y 1797765545
+// z 1797765556
+// v 1
+// v 2
+// v 3
