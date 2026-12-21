@@ -1,11 +1,6 @@
-
-[![powered by dsh](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
-
 # Rattle
 
-> 简体中文说明：[README.zh.md](README.zh.md) · 子项目：[rattle](rattle/README.zh.md) · [antt](antt/README.zh.md) · [x86-model](x86-model/README.zh.md)
-
-Research preview. 
+Research preview. Not maintained and not accepting contributions.
 
 > [!WARNING]
 > Rattle is not security audited, so it should not be used for deployment or verification of untrusted or malicious code.
@@ -70,10 +65,6 @@ The compiler itself is [bootstrapped directly from AnTT](rattle/README.md#bootst
 - To work with an AI model, give it [the two skills](skills). They follow the Agent Skills format, so you can copy them into your tool's folder of skills.
 - To run binaries on the x86 processor model, follow [its build instructions](x86-model/README.md#building) and look at [the demo applications](x86-model/x86-examples/README.md).
 
-## DeepSeek Harness plugin
-
-The [`dsh-plugin/`](dsh-plugin/README.md) folder is a DeepSeek Harness bundle for this repository. It registers the `rattle` and `antt` agent skills, adds a `rattle` tool that drives Bazel, AnTT and the compiler, and contributes a settings page with a live toolchain status card. Install it from the local directory with `dsh plugin add ./dsh-plugin`, or publish it as `@xiaohuangbo/dsh-rattle`.
-
 ## Security considerations
 
 [The threat model](rattle/docs/THREAT_MODEL.md) enumerates the trusted base, and lists known holes. [AnTT's README](antt/README.md#trusted-base) describes the proof checker's trusted base.
@@ -115,9 +106,6 @@ See [Rattle's related work](rattle/RELATED_WORK.md), [AnTT's sources](antt/docs/
 
 ## License
 
-Copyright (c) 2026 DeepSeek
+Copyright 2026 Anthropic PBC
 
-The code is under the [MIT License](LICENSE), except where a folder's `NOTICE` or license file says otherwise. [`NOTICE`](NOTICE) lists the notices for the work of others.
-
-
-[![powered by dsh](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+The code is under the [Apache License 2.0](LICENSE), except where a folder's `NOTICE` or license file says otherwise. [`NOTICE`](NOTICE) lists the notices for the work of others.
