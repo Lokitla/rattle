@@ -1,7 +1,5 @@
 # AnTT
 
-> 简体中文：[README.zh.md](README.zh.md)
-
 Research preview. Not maintained and not accepting contributions.
 
 Copyright 2026 Anthropic PBC

@@ -1,4 +1,0 @@
-- insert:
-    - id: dsh-rattle
-      name: './index.js'
-      config: {}
